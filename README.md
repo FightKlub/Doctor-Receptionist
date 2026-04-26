@@ -1,27 +1,40 @@
 # Hospital Triage AI
 
-An AI-powered hospital check-in system that moves patients from intake to triage with a voice-first experience, Supabase persistence, Gemini reasoning, and ElevenLabs conversation handling.
+The Dropout Prevention Agent is an autonomous hospital check-in assistant for outpatient clinics. A patient arrives, describes symptoms, and the agent asks intelligent follow-up questions, builds an urgency score, explains its reasoning, slots the patient into the right queue, and hands the doctor a pre-visit brief without requiring a human administrator.
+
+When the queue changes, the system re-prioritises automatically.
 
 ## Flow
 
 ```mermaid
 flowchart LR
-  A[Patient opens kiosk] --> B[Enter name, age, language]
-  B --> C[Create visit in Express API]
-  C --> D[Start ElevenLabs voice session]
-  D --> E[Collect symptoms by voice or text]
-  E --> F[Webhook saves transcript to Supabase]
-  F --> G[Gemini triage logic scores the case]
-  G --> H[Queue status updates for the care team]
-  H --> I[Doctor sees summary and priority]
+   A[Patient opens kiosk] --> B[Profile captured: name, age, language]
+   B --> C[Voice or text symptom intake begins]
+   C --> D[Agent asks smart follow-up questions]
+   D --> E[Each turn is stored in Supabase]
+   E --> F[Conversation ends and transcript is processed]
+   F --> G[Urgency score and reasoning are generated]
+   G --> H[Patient is placed into EMERGENCY, PRIORITY, STANDARD, or ROUTINE queue]
+   H --> I[Doctor brief is prepared]
+   I --> J[Dashboard updates in real time]
+   J --> K[Queue shifts trigger re-prioritisation]
 ```
 
-## Why This Stands Out
+## What the Project Does
 
-- Voice-first intake that feels fast, calm, and modern.
-- Queue-aware triage routing instead of a generic form flow.
-- Supabase-backed persistence for visits, transcripts, and summaries.
-- A clean patient-facing UI with a clear hospital workflow.
+- Captures patient identity and symptom context at hospital check-in.
+- Runs a voice-first triage conversation with ElevenLabs.
+- Stores visit data, transcripts, queue state, and summaries in Supabase.
+- Uses Gemini-driven reasoning to support urgency scoring and explanations.
+- Produces a concise doctor brief before the patient reaches the clinician.
+- Keeps the queue live so priority can change as new information arrives.
+
+## Why It Matters
+
+- Patients do not need to wait for an administrator to begin triage.
+- The system reduces intake friction for busy outpatient clinics.
+- The reasoning is visible, so the urgency result is easier to trust.
+- The doctor receives a pre-visit brief instead of raw conversation noise.
 
 ## Project Layout
 
@@ -87,6 +100,14 @@ npm run dev
 
 By default, the backend runs on `http://localhost:3001` and the frontend runs on `http://localhost:3000`.
 
+## Patient Journey
+
+1. The patient opens the kiosk and enters name, age, and language.
+2. The assistant starts a guided symptom conversation.
+3. Each answer is saved so the session is auditable and recoverable.
+4. The backend processes the transcript into urgency, queue placement, and explanation.
+5. The doctor sees a short brief before the patient is seen.
+
 ## Main Endpoints
 
 - `GET /`
@@ -98,6 +119,8 @@ By default, the backend runs on `http://localhost:3001` and the frontend runs on
 - `POST /webhook/elevenlabs-postcall`
 
 ## Database
+
+The core schema keeps the system grounded in four concepts: patients, visits, conversation messages, and summaries. That structure lets the queue and brief update without losing the original conversation history.
 
 Run [database/schema.sql](database/schema.sql) in the Supabase SQL editor before testing the flow.
 
