@@ -1,0 +1,56 @@
+{
+  "name": "Aayaam — Emergency Alert Handler",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "path": "emergency-alert",
+        "httpMethod": "POST",
+        "responseMode": "responseNode"
+      },
+      "id": "node_webhook",
+      "name": "Emergency Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [250, 300],
+      "webhookId": "aayaam-emergency-alert"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.body.node_api_url }}/internal/alert",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ visit_id: $json.body.visit_id, patient_name: $json.body.patient_name, score: $json.body.score, queue: $json.body.queue, chief_complaint: $json.body.chief_complaint }) }}"
+      },
+      "id": "node_save_alert",
+      "name": "Save Alert to DB",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"status\": \"ok\" }"
+      },
+      "id": "node_respond",
+      "name": "Respond OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [750, 300]
+    }
+  ],
+  "connections": {
+    "Emergency Webhook": {
+      "main": [
+        [{ "node": "Save Alert to DB", "type": "main", "index": 0 }]
+      ]
+    },
+    "Save Alert to DB": {
+      "main": [
+        [{ "node": "Respond OK", "type": "main", "index": 0 }]
+      ]
+    }
+  }
+}

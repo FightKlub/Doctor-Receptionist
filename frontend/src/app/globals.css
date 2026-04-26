@@ -1,0 +1,181 @@
+@import "tailwindcss";
+
+/* ── Design tokens ─────────────────────────────────────────── */
+:root {
+  --bg:           #f0f6ff;
+  --bg2:          #e8f2ff;
+  --surface:      #ffffff;
+  --surface-soft: #f4f8ff;
+  --primary:      #0a5eb0;
+  --primary-h:    #084fa0;
+  --teal:         #0d8a72;
+  --border:       #c4d8f5;
+  --border-soft:  #dbeafe;
+  --text:         #0c1f3a;
+  --text-muted:   #4b6a90;
+  --red:          #c0302a;
+
+  /* dark variant used by doctor / queue / stats */
+  --dk-bg:        #07101e;
+  --dk-surface:   #0d1829;
+  --dk-surface2:  #111f35;
+  --dk-border:    #1a2f4e;
+  --dk-text:      #e2eaf6;
+  --dk-muted:     #5a7aa0;
+}
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground:  var(--text);
+  --font-sans:         var(--font-manrope);
+  --font-heading:      var(--font-sora);
+}
+
+/* ── Base ──────────────────────────────────────────────────── */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-manrope), "Segoe UI", sans-serif;
+}
+
+/* ── Light page shell (kiosk / home) ───────────────────────── */
+.page-shell {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* Blurred gradient orb — top-right blue */
+.page-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 65% 55% at 92% -10%, rgba(59,130,246,0.22) 0%, transparent 70%),
+    radial-gradient(ellipse 55% 50% at -5%  95%, rgba(13,138,114,0.18) 0%, transparent 65%),
+    radial-gradient(ellipse 80% 60% at 50%  115%, rgba(99,179,237,0.14) 0%, transparent 60%),
+    linear-gradient(168deg, #eef5ff 0%, #f8fbff 60%, #ffffff 100%);
+}
+
+/* Subtle grid overlay */
+.page-shell::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(140,185,230,0.10) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(140,185,230,0.09) 1px, transparent 1px);
+  background-size: 36px 36px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, black 30%, transparent 85%);
+}
+
+/* ── Caduceus watermark (used on light pages) ──────────────── */
+.caduceus-watermark {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.caduceus-watermark::before {
+  content: "⚕";
+  position: absolute;
+  font-size: 680px;
+  line-height: 1;
+  color: rgba(10, 94, 176, 0.028);
+  top: -120px;
+  right: -180px;
+  transform: rotate(12deg);
+  font-family: sans-serif;
+  user-select: none;
+}
+
+/* ── Dark page shell (doctor / queue / stats) ──────────────── */
+.dark-shell {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--dk-bg);
+  min-height: 100vh;
+}
+
+.dark-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 50% at 95%  -5%,  rgba(59,130,246,0.12) 0%, transparent 65%),
+    radial-gradient(ellipse 50% 45% at -8%  100%, rgba(13,138,114,0.10) 0%, transparent 60%),
+    radial-gradient(ellipse 70% 40% at 50%  110%, rgba(30,58,100,0.18) 0%, transparent 60%);
+}
+
+.dark-shell::after {
+  content: "⚕";
+  position: fixed;
+  font-size: 700px;
+  line-height: 1;
+  color: rgba(59, 130, 246, 0.025);
+  bottom: -200px;
+  left: -180px;
+  transform: rotate(-8deg);
+  font-family: sans-serif;
+  pointer-events: none;
+  z-index: -1;
+  user-select: none;
+}
+
+/* ── Glass cards ───────────────────────────────────────────── */
+.glass-card {
+  background: rgba(255, 255, 255, 0.90);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 32px -12px rgba(10, 31, 70, 0.18), 0 2px 6px -2px rgba(10,31,70,0.08);
+  backdrop-filter: blur(8px);
+}
+
+.glass-card-dark {
+  background: rgba(13, 24, 41, 0.88);
+  border: 1px solid var(--dk-border);
+  box-shadow: 0 8px 32px -12px rgba(0,0,0,0.5);
+  backdrop-filter: blur(8px);
+}
+
+/* ── Reveal animation ──────────────────────────────────────── */
+.section-reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  animation: reveal 480ms ease-out forwards;
+}
+.section-reveal[data-delay="1"] { animation-delay: 60ms; }
+.section-reveal[data-delay="2"] { animation-delay: 120ms; }
+.section-reveal[data-delay="3"] { animation-delay: 200ms; }
+
+@keyframes reveal {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Pulsing voice orb ─────────────────────────────────────── */
+@keyframes orb-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(59,130,246,0.45), 0 0 0 0 rgba(59,130,246,0.25); }
+  50%       { box-shadow: 0 0 0 18px rgba(59,130,246,0.0), 0 0 0 36px rgba(59,130,246,0.0); }
+}
+.orb-active { animation: orb-pulse 1.8s ease-in-out infinite; }
+
+/* ── Scrollbar (dark pages) ────────────────────────────────── */
+.dark-scroll::-webkit-scrollbar { width: 4px; }
+.dark-scroll::-webkit-scrollbar-track { background: transparent; }
+.dark-scroll::-webkit-scrollbar-thumb { background: #1e3a5f; border-radius: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .section-reveal { opacity: 1; transform: none; animation: none; }
+  .orb-active { animation: none; }
+}
